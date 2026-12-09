@@ -39,9 +39,7 @@ mod order;
 pub mod preview;
 mod types;
 
-pub use objects::{
-    CrossingObject, IdentityObject, ReceiveLocationObject, SendPortObject, SettingObject,
-};
+pub use objects::{IdentityObject, SendPortObject, SettingObject};
 pub use order::{Act, Order};
 pub use types::{
     EVENT_SUBSCRIPTION, FIREWALL_CROSSING, HELD, IDENTITY, JOURNEY, MESSAGE, NODE,
