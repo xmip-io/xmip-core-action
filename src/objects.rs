@@ -5,7 +5,7 @@
 use crate::types::{FIREWALL_CROSSING, IDENTITY, RECEIVE_LOCATION, SEND_PORT, SETTING};
 use crate::{Actionable, ObjectType};
 
-/// A Send Port found at its scope, `<node>/send/<Port>`, with its mood.
+/// A Send Port found at its scope, `<node>/SendPort/<Port>`, with its mood.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SendPortObject {
     pub scope: String,
@@ -24,7 +24,8 @@ impl Actionable for SendPortObject {
     }
 }
 
-/// A Receive Location found at its scope, `<node>/receive/<Location>`,
+/// A Receive Location found at its scope,
+/// `<node>/ReceivePort/<Port>/ReceiveLocation/<Location>`,
 /// with its mood.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReceiveLocationObject {

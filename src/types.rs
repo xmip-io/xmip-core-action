@@ -193,7 +193,7 @@ const fn scope_acts(of: u16) -> [Action; 2] {
     ]
 }
 
-/// A Send Port, by its scope `<node>/send/<Port>`.
+/// A Send Port, by its scope `<node>/SendPort/<Port>`.
 pub static SEND_PORT: ObjectType = ObjectType {
     number: 5,
     word: "send-port",
@@ -204,7 +204,8 @@ pub static SEND_PORT: ObjectType = ObjectType {
     actions: &scope_acts(5),
 };
 
-/// A Receive Location, by its scope `<node>/receive/<Location>`.
+/// A Receive Location, by its scope
+/// `<node>/ReceivePort/<Port>/ReceiveLocation/<Location>`.
 pub static RECEIVE_LOCATION: ObjectType = ObjectType {
     number: 6,
     word: "receive-location",
