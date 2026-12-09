@@ -22,8 +22,10 @@ that finds, publishes or takes an object depends on this one.
 - **The types and their actions**, `TYPES`: a Message, Replay where it has
   no Journey; a Journey, Resume and Dismiss where it failed; a
   Subscription, Pause and Resume; an Event subscription, Pause, Resume and
-  Remove; a Send Port and a Receive Location, Pause and Resume, not yet
-  available; a setting, Configure; an Identity, Export and Erase, not yet
+  Remove; what takes work, `HELD` — a node, a stage, a Receive Location, a
+  Work Process and a Send Port — Pause and Resume, each taken by the node
+  that runs it at its door, which holds it until it is resumed (ADR-0014,
+  amendment 2026-12-09); a setting, Configure; an Identity, Export and Erase, not yet
   available; a Firewall crossing, Open and Close, outside. A Stream has no
   action, and an Instance none of its own. A module's own types number
   from `MODULE_TYPES`, 0x8000.

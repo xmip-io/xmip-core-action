@@ -79,8 +79,12 @@ fn asks(of: &ObjectType, action: &Action, found: &[Found<'_>], acts: usize) -> S
     }
 }
 
-/// A type's name, more than one: `Messages`, `Journeys`, `Identities`.
+/// A type's name, more than one: `Messages`, `Journeys`, `Identities`,
+/// `Work Processes`.
 fn plural(name: &str) -> String {
+    if name.ends_with('s') {
+        return format!("{name}es");
+    }
     match name.strip_suffix('y') {
         Some(stem) if !stem.ends_with(['a', 'e', 'o', 'u']) => format!("{stem}ies"),
         _ => format!("{name}s"),
@@ -125,13 +129,11 @@ mod tests {
             seen.objects[0],
             Err(FIREWALL_CROSSING.actions[1].says.to_string())
         );
-        let pause = preview(SEND_PORT.actions[0].id, &[found("Out", "Fine")]).expect("declared");
-        assert!(
-            pause.asks.starts_with("Pause is not taken at a node"),
-            "{}",
-            pause.asks
-        );
+        let resume = preview(SEND_PORT.actions[1].id, &[found("Out", "fine")]).expect("declared");
+        assert_eq!(resume.acts(), 0, "{}", resume.asks);
+        assert_eq!(resume.objects[0], Err("not paused".to_string()));
         assert_eq!(plural("Identity"), "Identities");
+        assert_eq!(plural("Work Process"), "Work Processes");
         assert_eq!(plural("Journey"), "Journeys");
         assert!(preview(ActionId::from_wire(0x0001_0063), &[]).is_none());
     }

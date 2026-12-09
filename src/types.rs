@@ -159,36 +159,42 @@ pub static EVENT_SUBSCRIPTION: ObjectType = ObjectType {
     ],
 };
 
-/// What a node does not take at its door yet: the pause of a scope, which
-/// only a program hosting a node through the C ABI takes, of its own
-/// (`xmip_operate.h` section 5).
-const NO_SCOPE_PAUSE: &str = "Not yet available in Xmip: a node takes no pause or resume of a \
-                              scope at its door; only a program hosting a node through the C \
-                              ABI pauses a scope of its own (xmip_operate.h section 5).";
-
-/// The two acts the operator boundary carries on a scope (ADR-0027 clause
-/// 5), which no node takes at its door yet.
-const fn scope_acts(of: u16) -> [Action; 2] {
+/// The two acts the operator boundary carries on what takes work (ADR-0027
+/// clause 5), each taken by the node that runs it at its door, as a
+/// Subscription's are (ADR-0014, amendment 2026-12-09): a node, a stage of
+/// it, a Receive Location, a Send Port or a Work Process. Paused, it takes
+/// no new work and carries what it carries already to its end, and its mood
+/// is paused until it is resumed. Its state is its mood's word, as the node
+/// publishes it (`observe::Health::word`): every other mood is not paused.
+const fn held_acts(of: u16) -> [Action; 2] {
     [
         Action {
             id: ActionId::of(of, 1),
-            kind: ActionKind::NotYetAvailable,
+            kind: ActionKind::Act,
             name: "Pause",
-            act: None,
-            says: NO_SCOPE_PAUSE,
-            who: NO_ONE_YET,
+            act: Some(Act::Pause),
+            says: "Held: it takes no new work, and what it carries already is carried to its \
+                   end; what arrives waits at its far end or in its queue, nothing lost.",
+            who: AT_THE_NODE,
             when: &[],
-            otherwise: &[],
+            otherwise: &[("paused", "already paused")],
         },
         Action {
             id: ActionId::of(of, 2),
-            kind: ActionKind::NotYetAvailable,
+            kind: ActionKind::Act,
             name: "Resume",
-            act: None,
-            says: NO_SCOPE_PAUSE,
-            who: NO_ONE_YET,
-            when: &[],
-            otherwise: &[],
+            act: Some(Act::Resume),
+            says: "It takes work again at once, what waited first.",
+            who: AT_THE_NODE,
+            when: &["paused"],
+            otherwise: &[
+                ("fine", "not paused"),
+                ("working", "not paused"),
+                ("stressed", "not paused"),
+                ("exhausted", "not paused"),
+                ("done", "not paused"),
+                ("holding", "not paused"),
+            ],
         },
     ]
 }
@@ -201,7 +207,7 @@ pub static SEND_PORT: ObjectType = ObjectType {
     called: "a Send Port",
     audited: "send-port",
     key: "its scope",
-    actions: &scope_acts(5),
+    actions: &held_acts(5),
 };
 
 /// A Receive Location, by its scope `<node>/receive/<Location>`.
@@ -212,7 +218,7 @@ pub static RECEIVE_LOCATION: ObjectType = ObjectType {
     called: "a Receive Location",
     audited: "receive-location",
     key: "its scope",
-    actions: &scope_acts(6),
+    actions: &held_acts(6),
 };
 
 /// A setting, by its key in `cluster.xmip`: changed only there, never on a
@@ -310,14 +316,59 @@ pub static FIREWALL_CROSSING: ObjectType = ObjectType {
     ],
 };
 
+/// A node, by its scope `xmip:///<cluster>/node/<name>`: held whole, every
+/// stage of it.
+pub static NODE: ObjectType = ObjectType {
+    number: 10,
+    word: "node",
+    name: "Node",
+    called: "a node",
+    audited: "node",
+    key: "its scope",
+    actions: &held_acts(10),
+};
+
+/// A stage of a node, by its scope `<node>/receive`, `<node>/process` or
+/// `<node>/send`: held whole, every Location, Work Process or Send Port of
+/// it.
+pub static STAGE: ObjectType = ObjectType {
+    number: 11,
+    word: "stage",
+    name: "Stage",
+    called: "a stage",
+    audited: "stage",
+    key: "its scope",
+    actions: &held_acts(11),
+};
+
+/// A Work Process a node runs, by its scope `<node>/process/<Work
+/// Process>`.
+pub static WORK_PROCESS: ObjectType = ObjectType {
+    number: 12,
+    word: "work-process",
+    name: "Work Process",
+    called: "a Work Process",
+    audited: "work-process",
+    key: "its scope",
+    actions: &held_acts(12),
+};
+
+/// The types whose Pause and Resume hold what takes work, from the node down
+/// (`held_acts`): the one place a node pauses any of them (ADR-0014,
+/// amendment 2026-12-09).
+pub static HELD: [&ObjectType; 5] = [&NODE, &STAGE, &RECEIVE_LOCATION, &WORK_PROCESS, &SEND_PORT];
+
 /// Every type Xmip declares, in the order a surface lists them.
-pub static TYPES: [&ObjectType; 9] = [
+pub static TYPES: [&ObjectType; 12] = [
     &MESSAGE,
     &JOURNEY,
     &SUBSCRIPTION,
     &EVENT_SUBSCRIPTION,
     &SEND_PORT,
     &RECEIVE_LOCATION,
+    &NODE,
+    &STAGE,
+    &WORK_PROCESS,
     &SETTING,
     &IDENTITY,
     &FIREWALL_CROSSING,
