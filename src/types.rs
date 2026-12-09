@@ -329,9 +329,10 @@ pub static NODE: ObjectType = ObjectType {
     actions: &held_acts(10),
 };
 
-/// A stage of a node, by its scope `<node>/receive`, `<node>/process` or
-/// `<node>/send`: held whole, every Location, Work Process or Send Port of
-/// it.
+/// A stage of a node, by a scope where it begins, one of its kinds bare
+/// beneath the node: `<node>/ReceivePort`, `<node>/WorkProcess` or
+/// `<node>/SendPort`, and the others `node::Stage::begins` lists: held
+/// whole, every Location, Work Process or Send Port of it.
 pub static STAGE: ObjectType = ObjectType {
     number: 11,
     word: "stage",
@@ -342,7 +343,7 @@ pub static STAGE: ObjectType = ObjectType {
     actions: &held_acts(11),
 };
 
-/// A Work Process a node runs, by its scope `<node>/process/<Work
+/// A Work Process a node runs, by its scope `<node>/WorkProcess/<Work
 /// Process>`.
 pub static WORK_PROCESS: ObjectType = ObjectType {
     number: 12,
