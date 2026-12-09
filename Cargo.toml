@@ -1,21 +1,17 @@
 [package]
-name = "xmip-template-rust"
+name = "xmip-core-action"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/xmip-io/xmip-template-rust"
-description = "Starter template for a Rust Xmip module repository."
-publish.workspace = true
+repository = "https://github.com/xmip-io/xmip-core-action"
+description = "What an operator can do to an object, wherever it is found: the trait a type of object implements, the actions each type declares, their closed kinds and typed identifiers, the preview, and the one act asked of a node."
 
 [lib]
 path = "src/lib.rs"
 
-# Another estate crate is taken from the root's [workspace.dependencies], by
-# path, under the key the root holds for it, with what is this crate's own
-# beside it (TEMPLATE_SETUP.md, *Depending on another Xmip module*):
-#
-#     xmip-context = { workspace = true }
-[dependencies]
+# No dependency: what a type declares is static data, and every crate that
+# finds, publishes or takes an object depends on this one, never the other
+# way (ADR-0052, amendment 2026-12-09).
 
 [lints]
 workspace = true
