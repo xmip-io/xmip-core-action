@@ -4,6 +4,8 @@
 //! and the one sentence a confirmation asks. Said once here, so every
 //! surface greys and asks in the same words.
 
+use std::fmt;
+
 use super::{Action, ActionId, ActionKind, ObjectType};
 
 /// One object as a preview reads it: what it is called and the state it
@@ -62,7 +64,7 @@ pub fn preview(id: ActionId, found: &[Found<'_>]) -> Option<Preview> {
 /// be.
 fn asks(of: &ObjectType, action: &Action, found: &[Found<'_>], acts: usize) -> String {
     let (name, all) = (action.name, found.len());
-    let many = plural(of.name);
+    let many = Plural(of.name);
     if action.kind != ActionKind::Act {
         return format!("{name} is not taken at a node: {}", action.says);
     }
@@ -80,14 +82,20 @@ fn asks(of: &ObjectType, action: &Action, found: &[Found<'_>], acts: usize) -> S
 }
 
 /// A type's name, more than one: `Messages`, `Journeys`, `Identities`,
-/// `Work Processes`.
-fn plural(name: &str) -> String {
-    if name.ends_with('s') {
-        return format!("{name}es");
-    }
-    match name.strip_suffix('y') {
-        Some(stem) if !stem.ends_with(['a', 'e', 'o', 'u']) => format!("{stem}ies"),
-        _ => format!("{name}s"),
+/// `Work Processes`; written where the sentence is, never made a string of
+/// its own first.
+struct Plural<'a>(&'a str);
+
+impl fmt::Display for Plural<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let name = self.0;
+        if name.ends_with('s') {
+            return write!(f, "{name}es");
+        }
+        match name.strip_suffix('y') {
+            Some(stem) if !stem.ends_with(['a', 'e', 'o', 'u']) => write!(f, "{stem}ies"),
+            _ => write!(f, "{name}s"),
+        }
     }
 }
 
@@ -95,6 +103,7 @@ fn plural(name: &str) -> String {
 mod tests {
     use super::*;
     use crate::{FIREWALL_CROSSING, MESSAGE, SEND_PORT, SUBSCRIPTION};
+    use std::assert_matches;
 
     fn found<'a>(target: &'a str, state: &'a str) -> Found<'a> {
         Found { target, state }
@@ -110,7 +119,7 @@ mod tests {
         .expect("declared");
         assert_eq!(seen.acts(), 1);
         assert_eq!(seen.objects[0], Ok(()));
-        assert!(seen.objects[1].is_err());
+        assert_matches!(seen.objects[1], Err(_));
         assert_eq!(
             seen.asks,
             "Pause 1 of the 2 Subscriptions selected? 1 does not apply."
@@ -132,9 +141,9 @@ mod tests {
         let resume = preview(SEND_PORT.actions[1].id, &[found("Out", "fine")]).expect("declared");
         assert_eq!(resume.acts(), 0, "{}", resume.asks);
         assert_eq!(resume.objects[0], Err("not paused".to_string()));
-        assert_eq!(plural("Identity"), "Identities");
-        assert_eq!(plural("Work Process"), "Work Processes");
-        assert_eq!(plural("Journey"), "Journeys");
-        assert!(preview(ActionId::from_wire(0x0001_0063), &[]).is_none());
+        assert_eq!(Plural("Identity").to_string(), "Identities");
+        assert_eq!(Plural("Work Process").to_string(), "Work Processes");
+        assert_eq!(Plural("Journey").to_string(), "Journeys");
+        assert_matches!(preview(ActionId::from_wire(0x0001_0063), &[]), None);
     }
 }

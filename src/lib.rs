@@ -129,12 +129,14 @@ impl ActionId {
         (u32::from(self.of) << 16) | u32::from(self.number)
     }
 
-    /// The identifier an integer from the C ABI is.
+    /// The identifier an integer from the C ABI is: its high half the
+    /// type's number, its low half the action's.
     #[must_use]
-    pub fn from_wire(wire: u32) -> Self {
+    pub const fn from_wire(wire: u32) -> Self {
+        let [high, higher, low, lowest] = wire.to_be_bytes();
         Self {
-            of: u16::try_from(wire >> 16).unwrap_or_default(),
-            number: u16::try_from(wire & 0xFFFF).unwrap_or_default(),
+            of: u16::from_be_bytes([high, higher]),
+            number: u16::from_be_bytes([low, lowest]),
         }
     }
 
