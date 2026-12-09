@@ -63,11 +63,52 @@ fn each_existing_act_is_on_the_type_terminology_gives_it() {
 }
 
 #[test]
-fn what_no_node_takes_is_said_by_its_kind() {
-    for action in SEND_PORT.actions.iter().chain(RECEIVE_LOCATION.actions) {
-        assert_eq!(action.kind, ActionKind::NotYetAvailable);
-        assert!(action.applies("Fine").is_err());
+fn what_takes_work_is_paused_and_resumed_at_its_node_s_door() {
+    for of in HELD {
+        assert_eq!(
+            TYPES.iter().filter(|one| one.number == of.number).count(),
+            1
+        );
+        let acts: Vec<(&str, ActionKind, Option<Act>)> =
+            of.actions.iter().map(|a| (a.name, a.kind, a.act)).collect();
+        assert_eq!(
+            acts,
+            [
+                ("Pause", ActionKind::Act, Some(Act::Pause)),
+                ("Resume", ActionKind::Act, Some(Act::Resume))
+            ],
+            "{}",
+            of.word
+        );
+        assert_eq!(of.actions[0].applies("fine"), Ok(()));
+        assert_eq!(
+            of.actions[0].applies("paused"),
+            Err("already paused".into())
+        );
+        assert_eq!(of.actions[1].applies("paused"), Ok(()));
+        // Every mood a node publishes but paused is not paused.
+        for mood in [
+            "fine",
+            "working",
+            "stressed",
+            "exhausted",
+            "done",
+            "holding",
+        ] {
+            assert_eq!(of.actions[0].applies(mood), Ok(()), "{mood}");
+            assert_eq!(
+                of.actions[1].applies(mood),
+                Err("not paused".into()),
+                "{mood}"
+            );
+        }
     }
+    assert_eq!(NODE.audit(Act::Pause), "node.pause");
+    assert_eq!(WORK_PROCESS.audit(Act::Resume), "work-process.resume");
+}
+
+#[test]
+fn what_no_node_takes_is_said_by_its_kind() {
     for action in IDENTITY.actions {
         assert_eq!(action.kind, ActionKind::NotYetAvailable);
         assert!(action.says.starts_with("Not yet available in Xmip"));
@@ -98,10 +139,14 @@ fn an_action_greys_a_state_it_does_not_apply_in_with_the_reason() {
     let found_at = "the scope the Send Port was found at";
     let port = SendPortObject {
         scope: found_at.to_string(),
-        mood: "Fine".to_string(),
+        mood: "fine".to_string(),
     };
     assert_eq!(port.key(), found_at);
-    assert!(port.applies(&SEND_PORT.actions[0]).is_err());
+    assert_eq!(port.applies(&SEND_PORT.actions[0]), Ok(()));
+    assert_eq!(
+        port.applies(&SEND_PORT.actions[1]),
+        Err("not paused".into())
+    );
 }
 
 #[test]
