@@ -17,8 +17,7 @@ that finds, publishes or takes an object depends on this one.
   `xmip-core-observe` (a Message with no Journey, a failed Message by its
   Journey, a Subscription, an Event subscription); the objects a Report
   finds that no node publishes are here: `SendPortObject`,
-  `ReceiveLocationObject`, `SettingObject`, `IdentityObject` and
-  `CrossingObject`.
+  `SettingObject` and `IdentityObject`.
 - **The types and their actions**, `TYPES`: a Message, Replay where it has
   no Journey; a Journey, Resume and Dismiss where it failed; a
   Subscription, Pause and Resume; an Event subscription, Pause, Resume and

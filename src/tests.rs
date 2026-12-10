@@ -1,4 +1,5 @@
 use super::*;
+use std::assert_matches;
 
 #[test]
 fn every_action_is_found_by_its_identifier_and_crosses_as_one_integer() {
@@ -55,7 +56,7 @@ fn each_existing_act_is_on_the_type_terminology_gives_it() {
         removed.contains("its actions are Pause, Resume"),
         "{removed}"
     );
-    assert!(MESSAGE.takes(Act::Dismiss).is_err());
+    assert_matches!(MESSAGE.takes(Act::Dismiss), Err(_));
     assert_eq!(JOURNEY.audit(Act::Resume), "journey.resume");
     assert_eq!(MESSAGE.audit(Act::Replay), "message.replay");
     assert_eq!(EVENT_SUBSCRIPTION.audit(Act::Remove), "event.remove");
@@ -131,9 +132,9 @@ fn an_action_greys_a_state_it_does_not_apply_in_with_the_reason() {
         JOURNEY.actions[0].applies("Dismissed"),
         Err("dismissed: Dismiss is for good".into())
     );
-    assert!(JOURNEY.actions[0].applies("Active").is_err());
+    assert_matches!(JOURNEY.actions[0].applies("Active"), Err(_));
     assert_eq!(JOURNEY.actions[0].applies("Failed"), Ok(()));
-    assert!(MESSAGE.actions[0].applies("has Journeys").is_err());
+    assert_matches!(MESSAGE.actions[0].applies("has Journeys"), Err(_));
     // A Send Port's key is the scope it was found at, as it was found: no
     // cluster or node is read from it, so none is named here.
     let found_at = "the scope the Send Port was found at";
